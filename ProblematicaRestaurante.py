@@ -1,124 +1,261 @@
 
 class Orden:
-    def __init__ (self, entrada, platofuerte, bebida,mesa):
-        self.entrada=entrada
-        self.platofuerte=platofuerte
-        self.bebida=bebida
-        self.mesa=mesa
-    
-        
+    def __init__(self, entrada, plato_fuerte, bebida):
+        self.entrada = entrada
+        self.plato_fuerte = plato_fuerte
+        self.bebida = bebida
+
+    def mostrar(self, mesa):
+        print("___________________________")
+        print(f"Mesa: {mesa}")
+        print(f"Entrada: {self.entrada}")
+        print(f"Plato fuerte: {self.plato_fuerte}")
+        print(f"Bebida: {self.bebida}")
+        print("___________________________")
+
+
+class NodoDoble:
+    def __init__(self, orden):
+        self.orden = orden
+        self.siguiente = None
+        self.anterior = None
+
+
+
+class ListaDoble:
+    def __init__(self):
+        self.cabeza = None
+        self.cola = None
+
+    def agregar(self, orden):
+        nuevo = NodoDoble(orden)
+        if self.cabeza is None:
+            self.cabeza = self.cola = nuevo
+        else:
+            self.cola.siguiente = nuevo
+            nuevo.anterior = self.cola
+            self.cola = nuevo
+
+    def recorrer(self, mesa):
+        actual = self.cabeza
+        i = 1  
+        if actual is None:
+            print("No hay órdenes para esta mesa")
+            return
+
+        while actual:
+            print(f"Orden #{i}")
+            actual.orden.mostrar(mesa)
+            actual = actual.siguiente
+            i += 1
+
+    def obtener(self, indice):
+        actual = self.cabeza
+        i = 0
+        while actual:
+            if i == indice:
+                return actual.orden
+            actual = actual.siguiente
+            i += 1
+        return None
+
+    def eliminar(self, indice):
+        actual = self.cabeza
+        i = 0
+        while actual:
+            if i == indice:
+                if actual.anterior:
+                    actual.anterior.siguiente = actual.siguiente
+                else:
+                    self.cabeza = actual.siguiente
+
+                if actual.siguiente:
+                    actual.siguiente.anterior = actual.anterior
+                else:
+                    self.cola = actual.anterior
+                return True
+            actual = actual.siguiente
+            i += 1
+        return False
+
+class Mesa:
+    def __init__(self, numero):
+        self.numero = numero
+        self.ordenes = ListaDoble()
 
 class Mesero:
-    def __init__ (self):
-        pass
-        
-        
-class Cocina:
-    def __init__(self):
-        pass
-    
-    def MostrarOrdenes (self,ListaOrden):
-        for orden in ListaOrden:
-            print("___________________________")
-            print("Mesa:", orden.mesa)
-            print("Entrada:", orden.entrada)
-            print("Plato fuerte:", orden.platofuerte)
-            print("Bebida:", orden.bebida)
-            print("_________________________")
+    def __init__(self, mesas):
+        self.mesas = mesas
 
-     
-     
-ListaOrden=[]
+        self.entradas = {
+            1: "Crema de champiñones",
+            2: "Dedos de queso",
+            3: "Sopa de verduras"
+        }
+        self.platos = {
+            1: "Hamburguesa especial de la casa",
+            2: "Arroz con pollo",
+            3: "Chuleta de cerdo"
+        }
+        self.bebidas = {
+            1: "Limonada",
+            2: "Jugo de fresa",
+            3: "Gaseosa"
+        }
 
-while True:
-    print("___________Restaurante_________________")
-    print("1. Cocina")
-    print("2. Mesero")
-    print("3. salir")
-    n=int(input(""))
-    
-    if n==1:
-        cocina=Cocina()
-        cocina.MostrarOrdenes(ListaOrden)
-    elif n==2:
-        mesero1=Mesero()
+    def seleccionar(self, opciones, titulo):
+        print(f"\n{titulo}")
+        for k, v in opciones.items():
+            print(f"{k}. {v}")
         while True:
-            print("_____________________________________")
-            print("1. Agregar Orden")
-            print("2. Editar Orden")
-            print("3. Borrar Orden")
-            print("4. Atras")
-            print("_______________________________________")
-            n=int(input(""))
-            if n==1:
-                mesa=int(input("ingresa el numero de la mesa: "))#agregar 
+            try:
+                op = int(input("Seleccione: "))
+                if op in opciones:
+                    return opciones[op]
+                else:
+                    print("Opción inválida")
+            except ValueError:
+                print("Debe ingresar un número")
+
+    def agregar_orden(self):
+        try:
+            mesa = int(input("Mesa (1-5): "))
+            if mesa not in self.mesas:
+                print("Mesa inválida")
+                return
+        except ValueError:
+            print("Entrada inválida")
+            return
+
+        entrada = self.seleccionar(self.entradas, "ENTRADAS")
+        plato = self.seleccionar(self.platos, "PLATOS FUERTES")
+        bebida = self.seleccionar(self.bebidas, "BEBIDAS")
+
+        self.mesas[mesa].ordenes.agregar(
+            Orden(entrada, plato, bebida)
+        )
+        print(" Orden agregada correctamente")
+
+    def editar_orden(self):
+        try:
+            mesa = int(input("Mesa: "))
+            if mesa not in self.mesas:
+                print("Mesa inválida")
+                return
+        except ValueError:
+            print("Entrada inválida")
+            return
+
+        self.mesas[mesa].ordenes.recorrer(mesa)
+        try:
+            indice = int(input("Número de orden a editar: ")) - 1  
+        except ValueError:
+            print("Entrada inválida")
+            return
+
+        orden = self.mesas[mesa].ordenes.obtener(indice)
+        if orden:
+            orden.entrada = self.seleccionar(self.entradas, "Nueva entrada")
+            orden.plato_fuerte = self.seleccionar(self.platos, "Nuevo plato fuerte")
+            orden.bebida = self.seleccionar(self.bebidas, "Nueva bebida")
+            print(" Orden editada correctamente")
+        else:
+            print(" Orden no encontrada")
+
+    def eliminar(self, indice):
+         if indice < 0:
+             return False
+        
+         actual = self.cabeza
+         i = 0
+        
+         while actual:
+             if i == indice:
+                
+                 # Si es el único nodo
+                 if actual.anterior is None and actual.siguiente is None:
+                     self.cabeza = None
+                     self.cola = None
+        
+                 # Si es el primero
+                 elif actual.anterior is None:
+                     self.cabeza = actual.siguiente
+                     self.cabeza.anterior = None
+        
+                 # Si es el último
+                 elif actual.siguiente is None:
+                     self.cola = actual.anterior
+                     self.cola.siguiente = None
+        
+                 # Si está en el medio
+                 else:
+                     actual.anterior.siguiente = actual.siguiente
+                     actual.siguiente.anterior = actual.anterior
+        
+                 return True
+        
+             actual = actual.siguiente
+             i += 1
+        
+         return False
+
+
+class Cocina:
+    def __init__(self, mesas):
+        self.mesas = mesas
+
+    def mostrar_todo(self):
+        print("\n ÓRDENES EN COCINA")
+        for mesa in self.mesas.values():
+            mesa.ordenes.recorrer(mesa.numero)
+
+
+
+class SistemaRestaurante:
+    def __init__(self):
+        self.mesas = {i: Mesa(i) for i in range(1, 6)}
+        self.mesero = Mesero(self.mesas)
+        self.cocina = Cocina(self.mesas)
+
+    def ejecutar(self):
+        while True:
+            print("\n===== RESTAURANTE =====")
+            print("1. Cocina")
+            print("2. Mesero")
+            print("3. Salir")
+
+            op = input("Seleccione una opción: ")
+
+            if op == "1":
+                self.cocina.mostrar_todo()
+
+            elif op == "2":
                 while True:
-                    
-                    print("______________________________________")
-                    print(" 1-Crema de champiñones\n 2-Dedos de queso\n 3-Sopa de verduras")
-                    
-                    while True:
-                        ent=int(input("entrada: "))
-                        if  ent==1:
-                            entrada="Crema de champiñones"
-                            break
-                        elif ent==2:
-                            entrada="Dedos de queso"
-                            break
-                        elif ent==3:
-                            entrada="Sopa de verduras"
-                            break
-                        else:
-                            print("codigo invalido")
-                    print("______________________________________")
-                    print(" 1-Hamburguesa especial de la casa\n 2-Arroz con pollo\n 3-Chuleta de cerdo")
-                    
-                    while True:
-                        pla=int(input("plato fuerte: "))
-                        if  pla==1:
-                            platofuerte="Hamburguesa especial de la casa"
-                            break
-                        elif pla==2:
-                            platofuerte="Arroz con pollo"
-                            break
-                        elif pla==3:
-                            platofuerte="Chuleta de cerdo"
-                            break
-                        else:
-                            print("codigo invalido")
-                    print("______________________________________")
-                    print(" 1-Limonada\n 2-Jugo de fresa\n 3-Gaseosa")
-                    
-                    while True:
-                        beb=int(input("bebida: "))
-                        if  beb==1:
-                            bebida="Limonada"
-                            break
-                        elif beb==2:
-                            bebida="Jugo de fresa"
-                            break
-                        elif beb==3:
-                            bebida="Gaseosa"
-                            break
-                        else:
-                            print("codigo invalido")
-                    orden=Orden(entrada,platofuerte,bebida,mesa)
-                    ListaOrden.append(orden)
-                    
-                    
-                    print("orden guardada")
-                    
-                    continuar=input("¿Agregar otra orden para esta mesa? (s/n): ")
-                    if continuar.lower()!="s":
-                         break
-            
-            elif n==4:
-                break       
-                    
-                    
-            
-    
-    else:
-        print ("error")
-    
-   
+                    print("\n----- MESERO -----")
+                    print("1. Agregar orden")
+                    print("2. Editar orden")
+                    print("3. Eliminar orden")
+                    print("4. Atrás")
+
+                    o = input("Seleccione una opción: ")
+
+                    if o == "1":
+                        self.mesero.agregar_orden()
+                    elif o == "2":
+                        self.mesero.editar_orden()
+                    elif o == "3":
+                        self.mesero.eliminar_orden()
+                    elif o == "4":
+                        break
+                    else:
+                        print("Opción inválida")
+
+            elif op == "3":
+                print(" Saliendo del sistema")
+                break
+            else:
+                print("Opción inválida")
+
+
+
+SistemaRestaurante().ejecutar()
