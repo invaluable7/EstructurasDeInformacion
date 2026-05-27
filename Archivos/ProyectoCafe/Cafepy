@@ -1,0 +1,151 @@
+import random
+
+class Nodo:
+    def __init__(self,dato):
+        self.dato=dato
+        self.siguiente=None
+        self.anterior=None
+        
+class Lista:
+    def __init__(self):
+        self.cabeza=None
+        self.cola=None
+    
+    def adicionar(self,dato):
+        nuevo=Nodo(dato)
+        if self.cabeza==None:
+            self.cabeza=nuevo
+            self.cola=nuevo
+            self.cola.siguiente=self.cabeza
+            self.cabeza.anterior=self.cola
+        else:
+            self.cola.siguiente=nuevo
+            nuevo.anterior=self.cola
+            self.cola=nuevo
+            self.cola.siguiente=self.cabeza
+            self.cabeza.anterior=self.cola
+            
+    def guardar(self):
+        if self.cabeza is None:
+            return
+
+        with open("lotes.txt", "a") as archivo:
+            self._guardar_recursivo(self.cabeza, self.cabeza, archivo, True)
+            archivo.write("\n")
+            
+    def _guardar_recursivo(self, nodo, inicio, archivo, primera):
+        if nodo == inicio and not primera:
+            return
+
+        archivo.write(str(nodo.dato) + ",")
+
+        self._guardar_recursivo(nodo.siguiente, inicio, archivo, False)
+    
+class Sistema:     
+        
+    def registrar(self):
+        loteActual=Lista()
+        KgFinal=0
+        PrecioFinal=0
+        
+        KgRecolectados=random.randint(200, 1000)
+        print("Registrar cantidad recolectada en Kg: ",KgRecolectados)
+        loteActual.adicionar(KgRecolectados)
+        KgFinal=KgRecolectados
+        
+        print("__________________________________________________________\n")
+        
+        KgDañadosRecoleccion=random.randint(8, 20)
+        print("Registro cantidad dañada en recoleccion, en Kg: ",KgDañadosRecoleccion)
+        loteActual.adicionar(KgDañadosRecoleccion)
+        KgFinal-=KgDañadosRecoleccion
+        
+        print("__________________________________________________________\n")
+        
+        KgDesacartadosLavado=random.randint(5, 15)
+        print("Registro cantidad descartada en el lavado, en Kg: ",KgDesacartadosLavado)
+        loteActual.adicionar(KgDesacartadosLavado)
+        KgFinal-=KgDesacartadosLavado
+        
+        print("__________________________________________________________\n")
+        
+        KgSecado=random.randint(10, 20)
+        KgFinal-=KgSecado
+        print("Registro cantidad despues de secar el lote, en Kg: ",KgFinal)
+        loteActual.adicionar(KgSecado)
+        
+        print("__________________________________________________________\n")
+        
+        KgPerdidosEmpacados=random.randint(5, 15)
+        KgFinal-=KgPerdidosEmpacados
+        print("Registro cantidad despues de de empacado, en Kg: ",KgFinal)
+        loteActual.adicionar(KgPerdidosEmpacados)
+        
+        print("__________________________________________________________\n")
+        
+        loteActual.adicionar(KgFinal)
+        print("Registro final de lote, en Kg es: ",KgFinal)
+        print("__________________________________________________________\n")
+        
+        Precio=random.randint(7000, 14000)
+        PrecioFinal=Precio*KgFinal
+        print("Registro precio final del lote, en pesos: ",PrecioFinal)
+        loteActual.adicionar(PrecioFinal)
+        
+        print("__________________________________________________________\n")
+        
+        loteActual.guardar()
+        
+        
+    
+
+    def historial(self):
+        try:
+            with open("lotes.txt", "r") as archivo:
+                for linea in archivo:
+                    datos = linea.strip().split(",")
+
+                    print("\n=== LOTE ===")
+                    print("Se recolectó:", datos[0], "Kg")
+                    print("Dañados en recolección:", datos[1], "Kg")
+                    print("Descartados en lavado:", datos[2], "Kg")
+                    print("Pérdida en secado:", datos[3], "Kg")
+                    print("Pérdida en empacado:", datos[4], "Kg")
+                    print("Kg finales:", datos[5],"Kg")
+                    print("Precio:", datos[6])
+                    perdidaTotal=int(datos[1])+int(datos[2])+int(datos[3])+int(datos[4])
+                    print("Pérdida total:", perdidaTotal, "Kg")
+            
+        except:
+            print("No hay datos guardados")
+     
+    def limpiar_archivo(self):
+        with open("lotes.txt", "w") as archivo:
+            pass
+        print("Archivo reiniciado ✅")
+     
+    def menu(self):
+        while True:
+            print("\n=== SISTEMA DE CONTROL DE PRODUCCIÓN DE CAFÉ ===\n"+
+                "\n"+"Opciones:\n"+
+                "\n"+ "1. Registrar por lotes\n"+
+                "2. Ver historial de lotes\n"+
+                "3. Limpiar txt\n"+
+                "4. Salir\n\nSeleccione una opción:")
+            opcion = input()
+            
+            if opcion == "1":
+                self.registrar() 
+            elif opcion == "2":
+                self.historial()
+            elif opcion == "3":
+                self.limpiar_archivo()
+            elif opcion == "4":
+                print("Saliendo...")
+                break
+            else:
+                print("Opción no válida. Por favor, seleccione una opción válida.")
+                
+
+sistema = Sistema()
+sistema.menu()

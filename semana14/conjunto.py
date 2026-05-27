@@ -1,0 +1,11 @@
+conjunto={1,1,2,3,4,5,6,7,8,9,10}
+c=set()
+print(type(conjunto))
+conjunto.add(11)
+print(conjunto) 
+conjunto.remove(11)
+print(conjunto) 
+c.add(10)
+c.add(20)
+c.add(30)
+c.update(1,2,3)

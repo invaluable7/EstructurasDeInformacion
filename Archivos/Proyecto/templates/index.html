@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Monitoreo de Café</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <h1>☕ Sistema de Monitoreo de Café</h1>
+
+    <div class="formulario">
+      <input type="number" id="produccion" placeholder="Producción" />
+      <input type="number" step="0.01" id="merma" placeholder="Merma (0.1)" />
+      <input
+        type="number"
+        step="0.01"
+        id="transporte"
+        placeholder="Transporte (0.05)"
+      />
+
+      <button onclick="simular()">Simular</button>
+    </div>
+
+    <h2>Resultado</h2>
+    <p id="resultado">---</p>
+
+    <h2>Historial</h2>
+    <table>
+      <tr>
+        <th>Ciclo</th>
+        <th>Producción</th>
+        <th>Merma</th>
+        <th>Transporte</th>
+        <th>Pérdida</th>
+      </tr>
+
+      {% for d in datos %}
+      <tr>
+        <td>{{ d.ciclo }}</td>
+        <td>{{ d.produccion }}</td>
+        <td>{{ d.merma }}</td>
+        <td>{{ d.transporte }}</td>
+        <td>{{ d.perdida }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <script>
+      function simular() {
+        let produccion = document.getElementById("produccion").value;
+        let merma = document.getElementById("merma").value;
+        let transporte = document.getElementById("transporte").value;
+
+        fetch("/simular", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            produccion,
+            merma,
+            transporte,
+          }),
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            document.getElementById("resultado").innerText =
+              "Ciclo " + data.ciclo + " | Pérdida: " + data.perdida;
+
+            location.reload(); // recargar para ver historial
+          });
+      }
+    </script>
+  </body>
+</html>
